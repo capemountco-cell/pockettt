@@ -3,18 +3,20 @@ import type { Database } from "./types";
 
 // Connection details for the Postgres/Auth/Storage backend.
 //
-// This points at the catalogue's real home -- the project the predecessor app
-// has been filling since June -- not the schema-only copy that carries the
-// same name in the Supabase dashboard. That copy has every table and function
-// but has never held a single site row.
+// The backend lives in a shared Supabase project that also hosts unrelated
+// apps. Everything this app owns sits in its own Postgres schema, `pocket`,
+// so none of its tables, functions or policies can collide with theirs. The
+// client is pinned to that schema below: every `.from()` and `.rpc()` call
+// resolves inside `pocket`, never `public`. The schema must also be listed
+// under the project's exposed Data API schemas, or every call answers
+// PGRST106 "Invalid schema".
 //
 // Both values below are public. The URL is an address; the second is the
-// publishable (anon) key, which is designed to sit in a browser bundle and
-// carries no privileges of its own -- Row Level Security is the real access
+// publishable key, which is designed to sit in a browser bundle and carries
+// no privileges of its own -- Row Level Security is the real access
 // boundary, which is why every write goes through a SECURITY DEFINER
-// function. It is committed at the owner's direction, matching how the
-// predecessor repo already ships it. Environment variables still take
-// precedence, so a fork can repoint without editing source.
+// function. Environment variables still take precedence, so a fork can
+// repoint without editing source.
 //
 // The SERVICE ROLE key is a different thing entirely: it bypasses RLS. It
 // must never appear here, in any client bundle, or under any name carrying a
@@ -47,15 +49,14 @@ const SUPABASE_URL =
     import.meta.env["VITE_POCKET_DB_URL"],
     import.meta.env["VITE_PUBLIC_DB_URL"],
     import.meta.env["VITE_SUPABASE_URL"],
-  ) ?? "https://boembmgwjjdqgkcokapx.supabase.co";
+  ) ?? "https://owmjaetntlnugtaelvkr.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY =
   fromEnv(
     import.meta.env["VITE_POCKET_DB_KEY"],
     import.meta.env["VITE_PUBLIC_DB_KEY"],
     import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
-  ) ??
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvZW1ibWd3ampkcWdrY29rYXB4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1ODM0NTIsImV4cCI6MjA5NjE1OTQ1Mn0.VP3pSqYAyxxmGZxDfc7gUm3fFGBKKN-iIKtSDA8rx6c";
+  ) ?? "sb_publishable_CefXaO3ZU7sUQ2fhIsxl-g_ne1k313q";
 
 /**
  * Whether the app has a key to talk to the backend at all.
@@ -71,14 +72,31 @@ export const isSupabaseConfigured = SUPABASE_PUBLISHABLE_KEY.length > 0;
 // the first byte of HTML went out.
 const isBrowser = typeof window !== "undefined";
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: {
-    persistSession: isBrowser,
-    autoRefreshToken: isBrowser,
-    // A magic link comes back with the tokens in the URL fragment; without
-    // this the link lands on a still-signed-out page.
-    detectSessionInUrl: isBrowser,
+/** The Postgres schema that holds every table and function this app uses. */
+export const DB_SCHEMA = "pocket" as const;
+
+/**
+ * The generated `Database` type describes the schema under the name `public`,
+ * because that is what the type generator emits by default. The same shape
+ * lives under `pocket` in the shared project, so the client sees it there.
+ */
+export type PocketDatabase = Omit<Database, "public"> & {
+  [DB_SCHEMA]: Database["public"];
+};
+
+export const supabase = createClient<PocketDatabase, typeof DB_SCHEMA>(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+  {
+    db: { schema: DB_SCHEMA },
+    auth: {
+      persistSession: isBrowser,
+      autoRefreshToken: isBrowser,
+      // A magic link comes back with the tokens in the URL fragment; without
+      // this the link lands on a still-signed-out page.
+      detectSessionInUrl: isBrowser,
+    },
   },
-});
+);
 
 export type SiteRow = Database["public"]["Tables"]["sites"]["Row"];

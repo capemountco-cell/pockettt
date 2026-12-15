@@ -53,30 +53,38 @@ When something can't be verified, say so in that state — "applied but
 unconfirmed" is a legitimate and useful report. Claiming success you haven't
 checked is not.
 
-## 2. Two databases exist, and only one has the data
+## 2. The backend is the `pocket` schema in a shared project
 
-This is the single most expensive confusion available in this project.
+As of 2026-12-15 the app's database is the **`pocket` schema** in the owner's
+Supabase project **kazaa** (`owmjaetntlnugtaelvkr`, key style
+`sb_publishable_…`). That project also hosts unrelated apps in `public` and
+other schemas. Never create, alter or drop anything outside `pocket`. Objects
+that have to live elsewhere (storage policies, pgmq queues, the cron job) carry
+a `pocket` prefix.
 
-| | Holds the catalogue | Schema-only copy |
-|---|---|---|
-| Ref | `boembmgwjjdqgkcokapx` | `kmxpyemqddvfchkeureq` |
-| Where | Lovable Cloud (managed; **not** in the Supabase dashboard's project list) | The user's own Supabase org, named "Stumble" |
-| Contents | 2,071 sites, 167 auth users, 596k events | Full schema, 28 edge functions, **zero site rows** |
-| Key style | JWT (`eyJ…`) | `sb_publishable_…` |
+- **Schema source of truth:** `supabase/migrations/20261215000000_pocket_baseline.sql`.
+  It was generated from a replay of the full history, then checked
+  object-for-object against kazaa (function source, columns, policies, grants,
+  indexes, triggers). New changes go in new migration files after it.
+  Two files with the same date prefix run alphabetically: the older
+  `20260819_*` pair that both redefined `record_event` is how auth events got
+  silently dropped. Give every migration a full timestamp.
+- **The client is pinned to the schema** (`db: { schema: "pocket" }` in
+  `src/integrations/supabase/client.ts`). `types.ts` is still generated under
+  the name `public`, and the client re-labels it. Generate types with
+  `--schema pocket` and keep that mapping.
+- **`pocket` must be in the project's exposed Data API schemas.** Without it,
+  every call answers `PGRST106 Invalid schema: pocket`. This is a dashboard
+  setting (Project Settings → Data API), not SQL.
+- **Auth users are shared** with the other apps in the project. `profiles`
+  rows are per-app, keyed on `auth.users.id`.
 
-The standalone was created 2026-07-21 by replaying migrations, per
-`docs/migrate-to-standalone-supabase.md`, which explicitly assumed "no
-production data to preserve". It has never held a site row.
+Two older databases should not be used for anything new:
 
-The keys are not interchangeable: each answers **200** for its own project and
-**401** for the other. A quick way to tell which project a key belongs to is to
-decode the JWT's `ref` claim, or just call `get_discovery_queue` against both.
-
-The standalone's schema is **ahead** — 38 tables vs 31, and `sites` has 30
-columns vs 24 (`final_url`, `og_title`, `og_description`, `favicon_url`,
-`embed_checked_at`, `embed_block_reason` exist only there). Any restore of the
-older dump onto it must be data-only, or be followed by re-applying the newer
-migrations.
+| Ref | What it was |
+|---|---|
+| `boembmgwjjdqgkcokapx` | The original catalogue (2,071 sites, users, events), a Lovable Cloud database owned by a different Lovable project. It is **paused**, which is why the site went down. Its data is to be dumped and restored **data-only** into `pocket`. Truncate the seed rows first. |
+| `kmxpyemqddvfchkeureq` | A schema-only copy that never held a site row. |
 
 ## 3. Deploying is a separate step — and it is yours to take
 
