@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -15,6 +16,9 @@ import { APP_DESCRIPTION, APP_NAME, APP_ORIGIN, APP_SOCIAL_IMAGE, APP_TITLE } fr
 import { analyticsHeadScripts, analyticsNoscriptImage } from "../lib/analytics";
 import { DEFAULT_NAV_STYLE } from "../lib/nav-style";
 import { Toaster } from "../components/ui/sonner";
+import { Paywall } from "../components/Paywall";
+import { useAuth } from "../lib/auth";
+import { useProStatus } from "../lib/pro";
 
 function NotFoundComponent() {
   return (
@@ -169,14 +173,44 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+// Routes reachable without Pro. The admin console has its own token check.
+const UNGATED_PATHS = ["/aaravos"];
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const ungated = UNGATED_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      {ungated ? (
+        /* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */
+        <Outlet />
+      ) : (
+        <ProGate>
+          <Outlet />
+        </ProGate>
+      )}
       <Toaster position="top-center" />
     </QueryClientProvider>
   );
+}
+
+// Hard paywall: nothing of the app renders until the account holds lifetime
+// Pro. The server enforces the same rule on the feed (pocket.has_pro_access),
+// so this is the presentation of the gate, not the gate itself.
+function ProGate({ children }: { children: ReactNode }) {
+  const auth = useAuth();
+  const { status, refresh } = useProStatus(auth);
+
+  if (status === "pro") return <>{children}</>;
+  if (status === "loading") {
+    return (
+      <div
+        aria-busy="true"
+        style={{ position: "fixed", inset: 0, background: "var(--app-chrome-bg, #000000)" }}
+      />
+    );
+  }
+  return <Paywall auth={auth} status={status} refresh={refresh} />;
 }

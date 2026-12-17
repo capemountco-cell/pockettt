@@ -24,7 +24,7 @@ function track(kind: EventKind) {
 
 // Single-step sign-in: email plus password, one tap. Accounts are created --
 // or claimed, if an earlier signup was stranded unverified -- already
-// confirmed by the instant-auth function, so there is no check-your-email step
+// confirmed by the pocket-instant-auth function, so there is no check-your-email step
 // anywhere in this flow. Email deliverability used to block people from
 // getting in at all, which is why the inbox is not on the critical path. A
 // magic link stays as a fallback for older accounts that never set a password.
@@ -64,7 +64,7 @@ export function AuthSheet({
     onOpenChange(false);
   };
 
-  // Client-only path for when the instant-auth function can't be reached.
+  // Client-only path for when the pocket-instant-auth function can't be reached.
   // Returns true once a live session exists.
   async function directAuthFallback(): Promise<boolean> {
     const creds = { email: email.trim(), password };
@@ -106,7 +106,7 @@ export function AuthSheet({
       let status: InstantAuthResponse["status"];
       try {
         const { data, error } = await supabase.functions.invoke<InstantAuthResponse>(
-          "instant-auth",
+          "pocket-instant-auth",
           { body: { email: email.trim(), password, device_id: getDeviceId() } },
         );
         if (error) throw error;

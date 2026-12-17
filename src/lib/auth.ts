@@ -4,10 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { getDeviceId } from "@/lib/device-id";
 import { initSitePrefs } from "@/lib/site-prefs";
 
-// Everything the app knows about who is signed in. Auth is optional
-// throughout: the discovery loop, reactions and the collection all work on the
-// anonymous device id, and signing in only attaches that history to an
-// account. Nothing here may gate the core loop.
+// Everything the app knows about who is signed in. Reactions and the
+// collection still key on the device id, but the app itself is behind a hard
+// paywall (see src/lib/pro.ts): an account with lifetime Pro is required
+// before the discovery loop renders or the server serves a feed.
 
 export type Profile = {
   id: string;

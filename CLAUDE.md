@@ -78,6 +78,16 @@ a `pocket` prefix.
   setting (Project Settings → Data API), not SQL.
 - **Auth users are shared** with the other apps in the project. `profiles`
   rows are per-app, keyed on `auth.users.id`.
+- **Edge functions** live in `supabase/functions/` and deploy to kazaa with a
+  `pocket-` prefix (`pocket-instant-auth`, `pocket-checkout`,
+  `pocket-verify-purchase`). Their secrets are shared project-wide, so ours
+  carry the prefix too: `POCKET_STRIPE_SECRET_KEY`.
+- **The app is behind a hard paywall** ($19.99 lifetime Pro). The server is
+  the gate — `get_discovery_queue` returns nothing unless `has_pro_access()` —
+  and the UI gate in `src/routes/__root.tsx` only presents it. Pro is granted
+  only by `pocket-verify-purchase` after Stripe confirms payment;
+  `apply_subscription_state` is service_role only. Never let a client write
+  `profiles.is_pro`.
 
 Two older databases should not be used for anything new:
 
