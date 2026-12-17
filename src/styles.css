@@ -813,3 +813,9 @@ nav[aria-label="Primary actions"] {
     margin-bottom: 14px;
   }
 }
+
+/* Hosting injects a floating "Edit with" badge in the bottom-right corner,
+   which sits on top of the mobile nav bar and swallows taps. Hide it. */
+#lovable-badge {
+  display: none !important;
+}
