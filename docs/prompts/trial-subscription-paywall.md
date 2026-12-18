@@ -13,7 +13,14 @@ Put the whole app behind a hard paywall, so nobody can use it without a
 trialing or active subscription. Build it end to end, then publish and verify
 it.
 
-**Paywall screen** (match the attached design if there is one)
+**Paywall screen**: use the attached design for layout only. Its look must
+match the app's current UI exactly, and keep matching it:
+- colours only from the app's existing theme tokens or CSS variables, never
+  new hex values, so it follows the theme and any later redesign;
+- reuse the app's own button, switch, logo and type scale;
+- apply the saved theme even though the paywall renders outside the normal
+  routes;
+- check it in the default theme and in one other theme.
 - Brand wordmark, "Choose your **plan**", and an auto-rotating carousel with
   dots. Only use real customer reviews; if there are none, use the product's
   own selling points. Never invent testimonials or star ratings.

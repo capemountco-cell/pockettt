@@ -170,6 +170,24 @@ bookmarking or read-it-later product anywhere — component names, comments,
 routes, meta tags, copy, filenames. The brand name lives only in
 `src/lib/brand.ts`. This is a trademark-risk rule, not a style preference.
 
+## 9. New screens match the app's current UI
+
+Every screen -- the paywall included -- takes its look from the app as it is,
+not from a reference screenshot. A design someone sends is a layout to follow,
+never a palette to copy. Concretely:
+
+- Colours come only from the chrome tokens in `src/styles.css`
+  (`--app-chrome-bg`, `-fg`, `-muted`, `-border`, `-fill`), with the default as
+  the `var()` fallback. No new hex colours: a hard-coded colour stops following
+  the theme the moment someone changes it in Settings.
+- Reuse the existing pieces: `SheetButton` for the main action, the Settings
+  switch for toggles, `BrandMark` for the logo, the sheet eyebrow and title
+  type scale, Inter.
+- Anything rendered outside the routes (like the paywall in `__root.tsx`) must
+  still get the saved theme applied, so it calls `initTheme()` itself.
+- Check it in the default theme and in one coloured theme at 390×844 before
+  pushing.
+
 ## 8. Before pushing
 
 `bun run build`, `bunx tsc --noEmit`, and `bunx eslint .` must all pass. For

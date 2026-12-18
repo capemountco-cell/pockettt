@@ -1,6 +1,10 @@
 // Opens Stripe's customer portal so a subscriber can cancel or change their
 // card. Cancelling has to be as easy as subscribing, so this is reachable from
 // the app menu and from the paywall.
+//
+// Live mode refuses portal sessions until a portal configuration exists, so
+// this creates Pocket's own one through the API the first time it is needed
+// (tagged metadata.app=pocket) and reuses it from then on -- no dashboard step.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const ALLOWED_ORIGINS = [
@@ -22,6 +26,43 @@ const json = (body: unknown, status = 200) =>
     status,
     headers: { ...CORS, "Content-Type": "application/json" },
   });
+
+type PortalConfig = { id: string; active: boolean; metadata?: Record<string, string> | null };
+
+async function ensurePortalConfig(stripeKey: string): Promise<string | null> {
+  const headers = { Authorization: `Bearer ${stripeKey}` };
+  const list = await fetch(
+    "https://api.stripe.com/v1/billing_portal/configurations?active=true&limit=100",
+    { headers },
+  );
+  if (list.ok) {
+    const { data } = (await list.json()) as { data: PortalConfig[] };
+    const ours = data.find((c) => c.metadata?.app === "pocket");
+    if (ours) return ours.id;
+  }
+  const res = await fetch("https://api.stripe.com/v1/billing_portal/configurations", {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      "business_profile[headline]": "Manage your Pocket Pro subscription",
+      default_return_url: `${DEFAULT_ORIGIN}/`,
+      // Cancelling keeps access to the end of the week already paid for.
+      "features[subscription_cancel][enabled]": "true",
+      "features[subscription_cancel][mode]": "at_period_end",
+      "features[payment_method_update][enabled]": "true",
+      "features[invoice_history][enabled]": "true",
+      "features[customer_update][enabled]": "true",
+      "features[customer_update][allowed_updates][0]": "email",
+      "metadata[app]": "pocket",
+    }),
+  });
+  const created = await res.json();
+  if (!res.ok || !created?.id) {
+    console.error("portal configuration failed", res.status, created?.error?.message);
+    return null;
+  }
+  return created.id as string;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -50,13 +91,16 @@ Deno.serve(async (req) => {
   const requested = typeof body.origin === "string" ? body.origin : "";
   const origin = ALLOWED_ORIGINS.some((re) => re.test(requested)) ? requested : DEFAULT_ORIGIN;
 
+  const configuration = await ensurePortalConfig(stripeKey);
+  if (!configuration) return json({ ok: false, error: "portal_unavailable" }, 502);
+
   const { data: profile } = await admin
     .from("profiles")
     .select("stripe_customer_id")
     .eq("id", user.id)
     .maybeSingle();
   const customer = profile?.stripe_customer_id;
-  if (!customer) return json({ ok: false, error: "no_subscription" }, 404);
+  if (!customer) return json({ ok: false, error: "no_subscription", portal_ready: true }, 404);
 
   const res = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
     method: "POST",
@@ -64,7 +108,7 @@ Deno.serve(async (req) => {
       Authorization: `Bearer ${stripeKey}`,
       "Content-Type": "application/x-www-form-urlencoded",
     },
-    body: new URLSearchParams({ customer, return_url: `${origin}/` }),
+    body: new URLSearchParams({ customer, configuration, return_url: `${origin}/` }),
   });
   const portal = await res.json();
   if (!res.ok || !portal?.url) {

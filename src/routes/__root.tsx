@@ -19,6 +19,7 @@ import { Toaster } from "../components/ui/sonner";
 import { Paywall } from "../components/Paywall";
 import { useAuth } from "../lib/auth";
 import { useProStatus } from "../lib/pro";
+import { initTheme } from "../lib/theme";
 
 function NotFoundComponent() {
   return (
@@ -202,6 +203,12 @@ function RootComponent() {
 function ProGate({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const { status, refresh } = useProStatus(auth);
+
+  // Apply the saved theme here as well as in the routes: the paywall renders
+  // in their place, and it reads the same chrome tokens they do.
+  useEffect(() => {
+    initTheme();
+  }, []);
 
   if (status === "pro") return <>{children}</>;
   if (status === "loading") {

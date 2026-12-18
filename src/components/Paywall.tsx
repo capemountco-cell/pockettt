@@ -13,13 +13,18 @@ import {
   type ProStatus,
 } from "@/lib/pro";
 import { AuthSheet } from "@/components/sheets/AuthSheet";
+import { SheetButton } from "@/components/ui/sheet-button";
+import { BrandMark } from "@/components/nav/BrandMark";
 
-const CREAM = "#FCF1E6";
-const ACCENT = "#EE7733";
-const INK = "#1A1614";
-const MUTED = "#7A6E66";
-const BORDER = "#E9DCCF";
-const ICON_TINT = "#8A5A1E";
+// Every colour comes from the app's chrome tokens (src/styles.css), the same
+// ones the nav and every sheet read, so the paywall follows the active theme
+// -- black by default, the two-tone palette on a coloured theme -- instead of
+// carrying a look of its own. Don't add hex colours here.
+const BG = "var(--app-chrome-bg, #000000)";
+const FG = "var(--app-chrome-fg, #ffffff)";
+const MUTED = "var(--app-chrome-muted, #9c9c97)";
+const BORDER = "var(--app-chrome-border, rgba(255,255,255,0.14))";
+const FILL = "var(--app-chrome-fill, #161616)";
 
 // Pocket's own claims, not reviews: there are no customer quotes to show yet,
 // and inventing them would be a fabricated testimonial.
@@ -233,8 +238,8 @@ export function Paywall({
         position: "fixed",
         inset: 0,
         overflowY: "auto",
-        background: CREAM,
-        color: INK,
+        background: BG,
+        color: FG,
         fontFamily: "Inter, system-ui, sans-serif",
         display: "flex",
         justifyContent: "center",
@@ -251,27 +256,31 @@ export function Paywall({
         }}
       >
         <div style={{ textAlign: "center", marginTop: 8 }}>
-          <div
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <BrandMark size={56} />
+          </div>
+          <p
             style={{
-              fontSize: 44,
-              fontWeight: 900,
-              letterSpacing: "-0.04em",
-              color: ACCENT,
-              lineHeight: 1,
+              margin: "16px 0 0",
+              fontSize: 12,
+              fontWeight: 600,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: MUTED,
             }}
           >
-            {APP_NAME.toLowerCase()}
-          </div>
+            {APP_NAME} Pro
+          </p>
           <h1
             style={{
-              margin: "22px 0 0",
-              fontSize: 34,
+              margin: "8px 0 0",
+              fontSize: 32,
               lineHeight: 1.1,
               fontWeight: 800,
               letterSpacing: "-0.02em",
             }}
           >
-            Choose your <span style={{ color: ACCENT }}>plan</span>
+            Choose your plan
           </h1>
         </div>
 
@@ -283,7 +292,7 @@ export function Paywall({
           <div aria-live="polite" key={slide} className="paywall-slide">
             <SlideIcon
               size={34}
-              color={ICON_TINT}
+              color="currentColor"
               strokeWidth={2.2}
               aria-hidden="true"
               style={{ display: "block", margin: "0 auto" }}
@@ -311,7 +320,7 @@ export function Paywall({
                   borderRadius: 99,
                   border: "none",
                   padding: 0,
-                  background: i === slide ? ACCENT : "#DDD0C4",
+                  background: i === slide ? FG : BORDER,
                   transition: "width 0.25s ease",
                   cursor: "pointer",
                 }}
@@ -324,7 +333,7 @@ export function Paywall({
 
         <div
           style={{
-            background: "#FFFFFF",
+            background: FILL,
             border: `1px solid ${BORDER}`,
             borderRadius: 22,
             padding: "18px 20px 20px",
@@ -352,27 +361,33 @@ export function Paywall({
                 aria-checked={trialOn}
                 aria-label={`${TRIAL_DAYS}-day free trial`}
                 onClick={() => setTrialOn((v) => !v)}
+                // Drawn exactly like the switches in Settings.
                 style={{
                   flex: "none",
-                  width: 54,
-                  height: 32,
-                  borderRadius: 99,
-                  border: "none",
-                  padding: 3,
-                  background: trialOn ? ACCENT : "#D8CEC5",
+                  position: "relative",
+                  width: 50,
+                  height: 30,
+                  padding: 0,
+                  borderRadius: 999,
+                  background: trialOn ? FG : "transparent",
+                  border: trialOn
+                    ? `1.5px solid ${FG}`
+                    : "1.5px solid var(--app-chrome-border, rgba(255,255,255,0.28))",
                   cursor: "pointer",
-                  display: "flex",
-                  justifyContent: trialOn ? "flex-end" : "flex-start",
-                  transition: "background 0.2s ease",
+                  transition: "background 140ms ease",
+                  WebkitTapHighlightColor: "transparent",
                 }}
               >
                 <span
                   style={{
-                    width: 26,
-                    height: 26,
-                    borderRadius: 99,
-                    background: "#FFFFFF",
-                    boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+                    position: "absolute",
+                    top: 3,
+                    left: trialOn ? 23 : 3,
+                    width: 21,
+                    height: 21,
+                    borderRadius: 999,
+                    background: trialOn ? BG : MUTED,
+                    transition: "left 140ms ease",
                   }}
                 />
               </button>
@@ -393,7 +408,7 @@ export function Paywall({
                     top: 10,
                     bottom: -10,
                     width: 2,
-                    background: ACCENT,
+                    background: FG,
                   }}
                 />
                 <TimelineRow
@@ -405,8 +420,8 @@ export function Paywall({
                           display: "inline-block",
                           padding: "6px 14px",
                           borderRadius: 99,
-                          background: ACCENT,
-                          color: INK,
+                          background: FG,
+                          color: BG,
                           fontSize: 14,
                           fontWeight: 700,
                         }}
@@ -422,9 +437,7 @@ export function Paywall({
                 left={trialEndLabel()}
                 right={
                   <>
-                    <div style={{ fontSize: 17, fontWeight: 700, color: ACCENT }}>
-                      Weekly Access
-                    </div>
+                    <div style={{ fontSize: 17, fontWeight: 700 }}>Weekly Access</div>
                     <div style={{ marginTop: 4, fontSize: 15, color: MUTED }}>
                       Only {WEEKLY_PRICE_LABEL}/week
                     </div>
@@ -438,9 +451,7 @@ export function Paywall({
                 left="Due Today"
                 right={
                   <>
-                    <div style={{ fontSize: 17, fontWeight: 700, color: ACCENT }}>
-                      Weekly Access
-                    </div>
+                    <div style={{ fontSize: 17, fontWeight: 700 }}>Weekly Access</div>
                     <div style={{ marginTop: 4, fontSize: 15, color: MUTED }}>
                       {WEEKLY_PRICE_LABEL}/week, renews weekly
                     </div>
@@ -451,27 +462,11 @@ export function Paywall({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={handleStart}
-          disabled={busy || waiting}
-          style={{
-            marginTop: 18,
-            width: "100%",
-            minHeight: 60,
-            borderRadius: 20,
-            border: "none",
-            background: ACCENT,
-            color: INK,
-            fontFamily: "inherit",
-            fontSize: 19,
-            fontWeight: 800,
-            cursor: busy || waiting ? "default" : "pointer",
-            opacity: busy || waiting ? 0.7 : 1,
-          }}
-        >
-          {ctaLabel}
-        </button>
+        <div style={{ marginTop: 18 }}>
+          <SheetButton onClick={handleStart} disabled={busy || waiting}>
+            {ctaLabel}
+          </SheetButton>
+        </div>
 
         <p style={{ margin: "12px 0 0", textAlign: "center", fontSize: 14, color: MUTED }}>
           {finePrint}
@@ -572,7 +567,7 @@ function TimelineRow({ left, right }: { left: string; right: React.ReactNode }) 
           width: 14,
           height: 14,
           borderRadius: 99,
-          background: ACCENT,
+          background: FG,
         }}
       />
       <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.2 }}>{left}</span>
@@ -586,7 +581,7 @@ const LINK: React.CSSProperties = {
   border: "none",
   padding: 0,
   font: "inherit",
-  color: INK,
+  color: FG,
   textDecoration: "underline",
   textUnderlineOffset: 3,
   cursor: "pointer",
