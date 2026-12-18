@@ -3,13 +3,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { getDeviceId } from "@/lib/device-id";
 import type { AuthState } from "@/lib/auth";
 
-// Access to the app is a one-time lifetime purchase. This module is the only
-// place that asks whether the signed-in account has it, starts a checkout, or
-// confirms one. The server enforces the same rule on its own: the discovery
-// queue returns nothing to an account without Pro (pocket.has_pro_access), so
-// hiding the paywall in the browser gets nobody a feed.
+// Access to the app is a weekly subscription with a free trial. This module is
+// the only place that asks whether the signed-in account has access, starts a
+// checkout, confirms one, or opens subscription management. The server
+// enforces the same rule on its own: the discovery queue returns nothing to an
+// account without current access (pocket.has_pro_access), so hiding the
+// paywall in the browser gets nobody a feed.
 
-export const PRO_PRICE_LABEL = "$19.99";
+export const TRIAL_DAYS = 3;
+export const WEEKLY_PRICE_LABEL = "$2.99";
 
 export type ProStatus = "loading" | "signed_out" | "free" | "pro";
 
@@ -19,47 +21,72 @@ async function hasProAccess(): Promise<boolean> {
   return data === true;
 }
 
-type VerifyResponse = { ok: boolean; is_pro?: boolean; error?: string };
-
-/** Ask the server to check Stripe for a completed payment on this account. */
-export async function verifyPurchase(sessionId?: string | null): Promise<VerifyResponse> {
-  const { data, error } = await supabase.functions.invoke<VerifyResponse>(
-    "pocket-verify-purchase",
-    { body: sessionId ? { session_id: sessionId } : {} },
-  );
-  if (error || !data) return { ok: false, error: "unreachable" };
-  return data;
+/** False once this account has had a subscription: one free trial each. */
+export async function getTrialEligible(): Promise<boolean> {
+  const { data, error } = await supabase.rpc("get_my_trial_eligible");
+  if (error) return true;
+  return data !== false;
 }
 
-type CheckoutResponse = { ok: boolean; url?: string; already_pro?: boolean; error?: string };
+type FunctionResult = { ok: boolean; error?: string };
 
-/** Create a Stripe Checkout session and return where to send the browser. */
-export async function startCheckout(): Promise<CheckoutResponse> {
-  const { data, error } = await supabase.functions.invoke<CheckoutResponse>("pocket-checkout", {
-    body: {
-      device_id: getDeviceId(),
-      origin: typeof window !== "undefined" ? window.location.origin : undefined,
-    },
-  });
+// functions.invoke reports a non-2xx as an error whose context is the response;
+// the body still says what went wrong, so read it rather than guessing.
+async function invoke<T extends FunctionResult>(name: string, body: object): Promise<T> {
+  const { data, error } = await supabase.functions.invoke<T>(name, { body });
   if (data) return data;
-  // functions.invoke reports a non-2xx as an error whose context is the response.
   const context = (error as { context?: Response } | null)?.context;
   if (context && typeof context.json === "function") {
     try {
-      return (await context.json()) as CheckoutResponse;
+      return (await context.json()) as T;
     } catch {
       /* fall through */
     }
   }
-  return { ok: false, error: "unreachable" };
+  return { ok: false, error: "unreachable" } as T;
+}
+
+const origin = () => (typeof window !== "undefined" ? window.location.origin : undefined);
+
+export type VerifyResponse = FunctionResult & {
+  is_pro?: boolean;
+  status?: string;
+  renews?: boolean;
+  current_period_end?: string | null;
+};
+
+/** Ask the server to read this account's subscription from Stripe. */
+export function verifyPurchase(sessionId?: string | null): Promise<VerifyResponse> {
+  return invoke<VerifyResponse>(
+    "pocket-verify-purchase",
+    sessionId ? { session_id: sessionId } : {},
+  );
+}
+
+type CheckoutResponse = FunctionResult & { url?: string; already_pro?: boolean; trial?: boolean };
+
+/** Create a Stripe Checkout session and return where to send the browser. */
+export function startCheckout(trial: boolean): Promise<CheckoutResponse> {
+  return invoke<CheckoutResponse>("pocket-checkout", {
+    device_id: getDeviceId(),
+    origin: origin(),
+    trial,
+  });
+}
+
+/** Stripe's page for cancelling or changing the card on a subscription. */
+export function openBillingPortal(): Promise<FunctionResult & { url?: string }> {
+  return invoke<FunctionResult & { url?: string }>("pocket-billing-portal", {
+    origin: origin(),
+  });
 }
 
 /**
  * Whether the person in front of the app may use it.
  *
- * Signed-in accounts without Pro get one quiet server-side check against
- * Stripe on load, so someone who paid and closed the tab before being sent
- * back still gets in without doing anything.
+ * A signed-in account without current access gets one server-side read of its
+ * subscription on load: that is how a renewal, a payment made just before the
+ * tab closed, or a trial that converted is picked up without a webhook.
  */
 export function useProStatus(auth: AuthState): {
   status: ProStatus;

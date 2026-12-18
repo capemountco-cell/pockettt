@@ -2465,6 +2465,7 @@ export type Database = {
       }
       get_user_id_by_email: { Args: { p_email: string }; Returns: string }
       get_whats_new: { Args: { p_device_id: string }; Returns: Json }
+      get_my_trial_eligible: { Args: never; Returns: boolean }
       has_pro_access: { Args: never; Returns: boolean }
       is_admin_token_valid: { Args: { p_token: string }; Returns: boolean }
       is_chrnic_token_valid: { Args: { p_token: string }; Returns: boolean }

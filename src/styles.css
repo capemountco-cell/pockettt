@@ -819,3 +819,23 @@ nav[aria-label="Primary actions"] {
 #lovable-badge {
   display: none !important;
 }
+
+/* Paywall carousel: each slide fades up as it replaces the last. */
+.paywall-slide {
+  animation: paywall-slide-in 0.4s ease both;
+}
+@keyframes paywall-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paywall-slide {
+    animation: none;
+  }
+}

@@ -1,4 +1,12 @@
-import { Bookmark, BookmarkCheck, Compass, ExternalLink, Inbox, Settings } from "lucide-react";
+import {
+  Bookmark,
+  BookmarkCheck,
+  Compass,
+  CreditCard,
+  ExternalLink,
+  Inbox,
+  Settings,
+} from "lucide-react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { BaseSheet } from "@/components/ui/base-sheet";
@@ -13,6 +21,7 @@ import { getDeviceId } from "@/lib/device-id";
 import { APP_NAME } from "@/lib/brand";
 import type { DiscoverySite } from "@/lib/discovery";
 import type { AuthState } from "@/lib/auth";
+import { openBillingPortal } from "@/lib/pro";
 
 const ICON = 21;
 
@@ -126,6 +135,19 @@ export function MenuSheet({
           );
         }}
       />
+      {signedIn ? (
+        <SheetRow
+          icon={<CreditCard size={ICON} />}
+          label="Manage subscription"
+          onClick={() => {
+            // Cancelling has to be as easy as subscribing: one tap to Stripe's page.
+            void openBillingPortal().then((res) => {
+              if (res.ok && res.url) window.location.assign(res.url);
+              else toast.error("Couldn't open subscription settings. Please try again.");
+            });
+          }}
+        />
+      ) : null}
       <SheetRow icon={<Settings size={ICON} />} label="Settings" onClick={onOpenSettings} />
     </BaseSheet>
   );

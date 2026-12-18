@@ -80,12 +80,15 @@ a `pocket` prefix.
   rows are per-app, keyed on `auth.users.id`.
 - **Edge functions** live in `supabase/functions/` and deploy to kazaa with a
   `pocket-` prefix (`pocket-instant-auth`, `pocket-checkout`,
-  `pocket-verify-purchase`). Their secrets are shared project-wide, so ours
+  `pocket-verify-purchase`, `pocket-billing-portal`). Their secrets are shared project-wide, so ours
   carry the prefix too: `POCKET_STRIPE_SECRET_KEY`.
-- **The app is behind a hard paywall** ($19.99 lifetime Pro). The server is
-  the gate — `get_discovery_queue` returns nothing unless `has_pro_access()` —
-  and the UI gate in `src/routes/__root.tsx` only presents it. Pro is granted
-  only by `pocket-verify-purchase` after Stripe confirms payment;
+- **The app is behind a hard paywall**: a $2.99/week subscription with a
+  3-day free trial (one trial per account). The server is the gate —
+  `get_discovery_queue` returns nothing unless `has_pro_access()`, which also
+  requires `profiles.current_period_end` to be in the future — and the UI gate
+  in `src/routes/__root.tsx` only presents it. There is no webhook:
+  `pocket-verify-purchase` reads the subscription from Stripe and moves the
+  period end forward, so a cancelled or unpaid subscription lapses on its own.
   `apply_subscription_state` is service_role only. Never let a client write
   `profiles.is_pro`.
 
