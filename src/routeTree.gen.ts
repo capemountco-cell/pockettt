@@ -13,7 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AaravosRouteImport } from './routes/aaravos'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as WhyRouteImport } from './routes/why'
+import { Route as AnswersSlugRouteImport } from './routes/answers.$slug'
+import { Route as DiscoverSlugRouteImport } from './routes/discover.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,9 +41,39 @@ const HistoryRoute = HistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
   path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhyRoute = WhyRouteImport.update({
+  id: '/why',
+  path: '/why',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnswersSlugRoute = AnswersSlugRouteImport.update({
+  id: '/answers/$slug',
+  path: '/answers/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverSlugRoute = DiscoverSlugRouteImport.update({
+  id: '/discover/$slug',
+  path: '/discover/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -46,14 +82,26 @@ export interface FileRoutesByFullPath {
   '/aaravos': typeof AaravosRoute
   '/explore': typeof ExploreRoute
   '/history': typeof HistoryRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/saved': typeof SavedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/why': typeof WhyRoute
+  '/answers/$slug': typeof AnswersSlugRoute
+  '/discover/$slug': typeof DiscoverSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/aaravos': typeof AaravosRoute
   '/explore': typeof ExploreRoute
   '/history': typeof HistoryRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/saved': typeof SavedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/why': typeof WhyRoute
+  '/answers/$slug': typeof AnswersSlugRoute
+  '/discover/$slug': typeof DiscoverSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,14 +109,54 @@ export interface FileRoutesById {
   '/aaravos': typeof AaravosRoute
   '/explore': typeof ExploreRoute
   '/history': typeof HistoryRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/saved': typeof SavedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/why': typeof WhyRoute
+  '/answers/$slug': typeof AnswersSlugRoute
+  '/discover/$slug': typeof DiscoverSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/aaravos' | '/explore' | '/history' | '/saved'
+  fullPaths:
+    | '/'
+    | '/aaravos'
+    | '/explore'
+    | '/history'
+    | '/how-it-works'
+    | '/llms.txt'
+    | '/saved'
+    | '/sitemap.xml'
+    | '/why'
+    | '/answers/$slug'
+    | '/discover/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/aaravos' | '/explore' | '/history' | '/saved'
-  id: '__root__' | '/' | '/aaravos' | '/explore' | '/history' | '/saved'
+  to:
+    | '/'
+    | '/aaravos'
+    | '/explore'
+    | '/history'
+    | '/how-it-works'
+    | '/llms.txt'
+    | '/saved'
+    | '/sitemap.xml'
+    | '/why'
+    | '/answers/$slug'
+    | '/discover/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/aaravos'
+    | '/explore'
+    | '/history'
+    | '/how-it-works'
+    | '/llms.txt'
+    | '/saved'
+    | '/sitemap.xml'
+    | '/why'
+    | '/answers/$slug'
+    | '/discover/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,7 +164,13 @@ export interface RootRouteChildren {
   AaravosRoute: typeof AaravosRoute
   ExploreRoute: typeof ExploreRoute
   HistoryRoute: typeof HistoryRoute
+  HowItWorksRoute: typeof HowItWorksRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   SavedRoute: typeof SavedRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  WhyRoute: typeof WhyRoute
+  AnswersSlugRoute: typeof AnswersSlugRoute
+  DiscoverSlugRoute: typeof DiscoverSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -109,11 +203,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/saved': {
       id: '/saved'
       path: '/saved'
       fullPath: '/saved'
       preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/why': {
+      id: '/why'
+      path: '/why'
+      fullPath: '/why'
+      preLoaderRoute: typeof WhyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/answers/$slug': {
+      id: '/answers/$slug'
+      path: '/answers/$slug'
+      fullPath: '/answers/$slug'
+      preLoaderRoute: typeof AnswersSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/$slug': {
+      id: '/discover/$slug'
+      path: '/discover/$slug'
+      fullPath: '/discover/$slug'
+      preLoaderRoute: typeof DiscoverSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -124,7 +260,13 @@ const rootRouteChildren: RootRouteChildren = {
   AaravosRoute: AaravosRoute,
   ExploreRoute: ExploreRoute,
   HistoryRoute: HistoryRoute,
+  HowItWorksRoute: HowItWorksRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   SavedRoute: SavedRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  WhyRoute: WhyRoute,
+  AnswersSlugRoute: AnswersSlugRoute,
+  DiscoverSlugRoute: DiscoverSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

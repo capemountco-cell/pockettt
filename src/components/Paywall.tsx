@@ -75,10 +75,13 @@ export function Paywall({
   auth,
   status,
   refresh,
+  children,
 }: {
   auth: AuthState;
   status: Exclude<ProStatus, "pro">;
   refresh: () => Promise<boolean>;
+  /** What sits below the plan, reached by scrolling: the home page's FAQ. */
+  children?: React.ReactNode;
 }) {
   const [authOpen, setAuthOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -242,7 +245,8 @@ export function Paywall({
         color: FG,
         fontFamily: "Inter, system-ui, sans-serif",
         display: "flex",
-        justifyContent: "center",
+        flexDirection: "column",
+        alignItems: "center",
         padding: "max(28px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom))",
       }}
     >
@@ -250,6 +254,8 @@ export function Paywall({
         style={{
           width: "100%",
           maxWidth: 440,
+          // Never shrinks: whatever follows starts below a full screen of plan.
+          flex: "none",
           minHeight: "100%",
           display: "flex",
           flexDirection: "column",
@@ -271,7 +277,7 @@ export function Paywall({
           >
             {APP_NAME} Pro
           </p>
-          <h1
+          <h2
             style={{
               margin: "8px 0 0",
               fontSize: 32,
@@ -281,7 +287,7 @@ export function Paywall({
             }}
           >
             Choose your plan
-          </h1>
+          </h2>
         </div>
 
         <section
@@ -527,6 +533,8 @@ export function Paywall({
           ) : null}
         </div>
       </div>
+
+      {children}
 
       <AuthSheet
         open={authOpen}

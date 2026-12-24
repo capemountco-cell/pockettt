@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { APP_NAME } from "@/lib/brand";
+import { faqSchema, pageHead } from "@/lib/seo";
+import { HOME_DESCRIPTION, HOME_FAQS, HOME_TITLE } from "@/lib/content/home";
 import { getDeviceId } from "@/lib/device-id";
 import { initTheme } from "@/lib/theme";
 import { initNavStyle, useNavStyle } from "@/lib/nav-style";
@@ -13,10 +15,13 @@ import { BottomNav } from "@/components/nav/BottomNav";
 import { SiteViewer } from "@/components/SiteViewer";
 
 export const Route = createFileRoute("/")({
-  // Title, description and the social card are set once in __root.tsx and
-  // inherited here -- the discovery screen is the site's front door, so it has
-  // nothing of its own to say that the root does not already say better.
-  head: () => ({ meta: [] }),
+  head: () =>
+    pageHead({
+      path: "/",
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+      schema: [faqSchema(HOME_FAQS)],
+    }),
   component: DiscoveryScreen,
 });
 

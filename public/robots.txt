@@ -1,14 +1,25 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
+# Search engines and AI assistants are both welcome, including GPTBot,
+# OAI-SearchBot, ClaudeBot, PerplexityBot and Google-Extended.
+# Screens behind an account are marked noindex on the page itself.
 
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /_serverFn/
+Disallow: /*?checkout=
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /_serverFn/
+Disallow: /*?checkout=
+
+Sitemap: https://p-o-c-k-e-t.com/sitemap.xml

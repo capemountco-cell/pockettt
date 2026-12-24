@@ -839,3 +839,19 @@ nav[aria-label="Primary actions"] {
     animation: none;
   }
 }
+
+/* Public pages: the disclosure arrow on each question. */
+.content-faq summary::-webkit-details-marker {
+  display: none;
+}
+.content-faq summary svg {
+  transition: transform 140ms ease;
+}
+.content-faq[open] summary svg {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .content-faq summary svg {
+    transition: none;
+  }
+}

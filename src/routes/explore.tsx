@@ -41,6 +41,8 @@ export const Route = createFileRoute("/explore")({
     meta: [
       { title: `Explore — ${APP_NAME}` },
       { name: "description", content: "The corners of the web people keep coming back to." },
+      // Behind the subscription, so a crawler only ever finds the plan screen.
+      { name: "robots", content: "noindex,follow" },
     ],
   }),
   component: ExploreScreen,
