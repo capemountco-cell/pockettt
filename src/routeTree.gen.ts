@@ -14,7 +14,9 @@ import { Route as AaravosRouteImport } from './routes/aaravos'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WhyRouteImport } from './routes/why'
 import { Route as AnswersSlugRouteImport } from './routes/answers.$slug'
 import { Route as DiscoverSlugRouteImport } from './routes/discover.$slug'
@@ -44,9 +46,19 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
   path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
   path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WhyRoute = WhyRouteImport.update({
@@ -71,7 +83,9 @@ export interface FileRoutesByFullPath {
   '/explore': typeof ExploreRoute
   '/history': typeof HistoryRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/saved': typeof SavedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/why': typeof WhyRoute
   '/answers/$slug': typeof AnswersSlugRoute
   '/discover/$slug': typeof DiscoverSlugRoute
@@ -82,7 +96,9 @@ export interface FileRoutesByTo {
   '/explore': typeof ExploreRoute
   '/history': typeof HistoryRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/saved': typeof SavedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/why': typeof WhyRoute
   '/answers/$slug': typeof AnswersSlugRoute
   '/discover/$slug': typeof DiscoverSlugRoute
@@ -94,7 +110,9 @@ export interface FileRoutesById {
   '/explore': typeof ExploreRoute
   '/history': typeof HistoryRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/saved': typeof SavedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/why': typeof WhyRoute
   '/answers/$slug': typeof AnswersSlugRoute
   '/discover/$slug': typeof DiscoverSlugRoute
@@ -107,7 +125,9 @@ export interface FileRouteTypes {
     | '/explore'
     | '/history'
     | '/how-it-works'
+    | '/llms.txt'
     | '/saved'
+    | '/sitemap.xml'
     | '/why'
     | '/answers/$slug'
     | '/discover/$slug'
@@ -118,7 +138,9 @@ export interface FileRouteTypes {
     | '/explore'
     | '/history'
     | '/how-it-works'
+    | '/llms.txt'
     | '/saved'
+    | '/sitemap.xml'
     | '/why'
     | '/answers/$slug'
     | '/discover/$slug'
@@ -129,7 +151,9 @@ export interface FileRouteTypes {
     | '/explore'
     | '/history'
     | '/how-it-works'
+    | '/llms.txt'
     | '/saved'
+    | '/sitemap.xml'
     | '/why'
     | '/answers/$slug'
     | '/discover/$slug'
@@ -141,7 +165,9 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   HistoryRoute: typeof HistoryRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   SavedRoute: typeof SavedRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WhyRoute: typeof WhyRoute
   AnswersSlugRoute: typeof AnswersSlugRoute
   DiscoverSlugRoute: typeof DiscoverSlugRoute
@@ -184,11 +210,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/saved': {
       id: '/saved'
       path: '/saved'
       fullPath: '/saved'
       preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/why': {
@@ -221,7 +261,9 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   HistoryRoute: HistoryRoute,
   HowItWorksRoute: HowItWorksRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   SavedRoute: SavedRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   WhyRoute: WhyRoute,
   AnswersSlugRoute: AnswersSlugRoute,
   DiscoverSlugRoute: DiscoverSlugRoute,
