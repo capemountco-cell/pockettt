@@ -15,6 +15,10 @@ import { APP_DOMAIN } from "@/lib/brand";
  * src/lib/discovery.ts) are untouched and keep going to the database.
  */
 const SIMPLE_ANALYTICS_SRC = "https://scripts.simpleanalyticscdn.com/latest.js";
+// Klout visitor analytics; the key is public.
+const KLOUT_ANALYTICS_SRC =
+  "https://qxicmbqqyedtggaowvrr.supabase.co/functions/v1/klout-collect/rv.js";
+const KLOUT_ANALYTICS_KEY = "rv_6b76b834929b757cb6baf7ab09dd74ef";
 const SIMPLE_ANALYTICS_NOSCRIPT = "https://queue.simpleanalyticscdn.com/noscript.gif";
 
 /**
@@ -59,7 +63,10 @@ export function isProductionHost(): boolean {
  */
 export function analyticsHeadScripts(): Array<Record<string, unknown>> {
   if (!isProductionHost()) return [];
-  return [{ src: SIMPLE_ANALYTICS_SRC, async: true }];
+  return [
+    { src: SIMPLE_ANALYTICS_SRC, async: true },
+    { src: KLOUT_ANALYTICS_SRC, defer: true, "data-key": KLOUT_ANALYTICS_KEY },
+  ];
 }
 
 /**
