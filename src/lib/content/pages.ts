@@ -214,6 +214,65 @@ export const ANSWER_PAGES: Record<AnswerSlug, AnswerPage> = {
       },
     ],
   },
+  "what-happened-to-stumbleupon": {
+    title: `What Happened to StumbleUpon? Does It Still Exist? | ${APP_NAME}`,
+    description:
+      "StumbleUpon shut down on June 30, 2018 and pointed its users to Mix. What it was, why people remember it, and whether you can still log in.",
+    h1: "What happened to StumbleUpon?",
+    intro:
+      "StumbleUpon shut down on June 30, 2018, after about 16 years. Its co-founder Garrett Camp announced the closure that May and pointed users to Mix, a separate discovery service he was also behind.",
+    sections: [
+      {
+        title: "What it was",
+        body: [
+          "StumbleUpon was a button that took you to a web page you hadn't asked for. You gave the page a thumbs up or down, and those votes shaped what the button showed you next.",
+          "It started in the early 2000s, while its founders were at the University of Calgary. At closure, Camp said it had been used by around 40 million people.",
+        ],
+      },
+      {
+        title: "A short timeline",
+        body: [
+          "2001 to 2002: StumbleUpon is founded. Sources differ on which year to count.",
+          "2007: eBay buys it for a reported $75 million.",
+          "2009: Its founders and other investors buy it back.",
+          "2015: Camp takes a majority stake again.",
+          "June 30, 2018: The service closes.",
+        ],
+      },
+      {
+        title: "If what you miss is the button",
+        body: [
+          `The habit is simple: press something, land somewhere new. ${APP_NAME} is a separate, independent app built around the same kind of moment. One tap opens one website, full screen. It needs an account and costs ${WEEKLY_PRICE_LABEL} a week after a ${TRIAL_DAYS}-day free trial.`,
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Does StumbleUpon still exist?",
+        a: "Not as the service people remember, which closed on June 30, 2018. When we checked in December 2026, stumbleupon.com still loaded, but the page directed visitors to Mix.",
+      },
+      {
+        q: "Can I still log in to my StumbleUpon account?",
+        a: "The original service is closed. Before it shut, members could register with Mix and import their favorites, interests and tags. If you did that, Mix is the place to ask about them.",
+      },
+      {
+        q: `Is ${APP_NAME} connected to StumbleUpon?`,
+        a: `No. ${APP_NAME} is independent and has no affiliation with StumbleUpon or Mix. StumbleUpon accounts, likes and lists do not carry over to it.`,
+      },
+    ],
+    sources: [
+      {
+        label: "TechCrunch: So long, StumbleUpon (May 2018)",
+        href: "https://techcrunch.com/2018/05/24/so-long-stumbleupon",
+      },
+      {
+        label: "VentureBeat: StumbleUpon is closing down after 16 years (May 2018)",
+        href: "https://venturebeat.com/2018/05/24/stumbleupon-is-closing-down-after-16-years/",
+      },
+      { label: "Wikipedia: StumbleUpon", href: "https://en.wikipedia.org/wiki/StumbleUpon" },
+    ],
+    notice: `StumbleUpon and Mix are trademarks of their respective owners. ${APP_NAME} is not affiliated with, sponsored by or endorsed by them.`,
+  },
 };
 
 /* ---------------------------------------------------------------- topics */
