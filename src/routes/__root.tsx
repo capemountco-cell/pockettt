@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { APP_DESCRIPTION, APP_NAME, APP_ORIGIN, APP_SOCIAL_IMAGE, APP_TITLE } from "../lib/brand";
+import { APP_DESCRIPTION, APP_NAME, APP_SOCIAL_IMAGE, APP_TITLE } from "../lib/brand";
 import { analyticsHeadScripts, analyticsNoscriptImage } from "../lib/analytics";
 import { DEFAULT_NAV_STYLE } from "../lib/nav-style";
 import { Toaster } from "../components/ui/sonner";
@@ -20,6 +20,9 @@ import { Paywall } from "../components/Paywall";
 import { useAuth } from "../lib/auth";
 import { useProStatus } from "../lib/pro";
 import { initTheme } from "../lib/theme";
+import { SITE_SCHEMA, jsonLd } from "../lib/seo";
+import { isPublicPath } from "../lib/content/links";
+import { HomeAbout } from "../components/content/HomeAbout";
 
 function NotFoundComponent() {
   return (
@@ -104,7 +107,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: APP_TITLE },
       { property: "og:description", content: APP_DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: APP_ORIGIN },
       // A card without an image is the failure this block exists to prevent:
       // twitter:card already promised a large image, and every share rendered
       // as a bare link because nothing supplied one. Absolute URLs only --
@@ -119,6 +121,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: APP_DESCRIPTION },
       { name: "twitter:image", content: APP_SOCIAL_IMAGE },
       { name: "twitter:image:alt", content: `${APP_NAME} — ${APP_DESCRIPTION}` },
+      ...SITE_SCHEMA.map(jsonLd),
     ],
     links: [
       {
@@ -134,7 +137,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
       { rel: "manifest", href: "/site.webmanifest" },
-      { rel: "canonical", href: APP_ORIGIN },
+      // No canonical here. Links are not merged by rel, so one on the root
+      // would sit beside every page's own; leaf routes set it (lib/seo.ts).
     ],
     // Declared here because this is the app's only global head: every route
     // gets it without opting in, and the router keeps ownership of the tag
@@ -174,13 +178,16 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-// Routes reachable without Pro. The admin console has its own token check.
+// Routes reachable without Pro, besides the public pages listed in
+// lib/content/links.ts. The admin console has its own token check.
 const UNGATED_PATHS = ["/aaravos"];
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const ungated = UNGATED_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const ungated =
+    isPublicPath(pathname) ||
+    UNGATED_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -188,7 +195,7 @@ function RootComponent() {
         /* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */
         <Outlet />
       ) : (
-        <ProGate>
+        <ProGate about={pathname === "/" ? <HomeAbout /> : null}>
           <Outlet />
         </ProGate>
       )}
@@ -197,10 +204,12 @@ function RootComponent() {
   );
 }
 
+const CHROME_BG = "var(--app-chrome-bg, #000000)";
+
 // Hard paywall: nothing of the app renders until the account holds lifetime
 // Pro. The server enforces the same rule on the feed (pocket.has_pro_access),
 // so this is the presentation of the gate, not the gate itself.
-function ProGate({ children }: { children: ReactNode }) {
+function ProGate({ children, about }: { children: ReactNode; about: ReactNode }) {
   const auth = useAuth();
   const { status, refresh } = useProStatus(auth);
 
@@ -215,9 +224,20 @@ function ProGate({ children }: { children: ReactNode }) {
     return (
       <div
         aria-busy="true"
-        style={{ position: "fixed", inset: 0, background: "var(--app-chrome-bg, #000000)" }}
-      />
+        style={{ position: "fixed", inset: 0, overflow: "hidden", background: CHROME_BG }}
+      >
+        {/* This is the state the server renders. The home page's text goes out
+            with it, so a reader without JavaScript gets the page rather than
+            an empty box; the cover keeps the wait plain, as it always was. The
+            same text sits below the plan once the gate settles. */}
+        {about}
+        <div style={{ position: "absolute", inset: 0, background: CHROME_BG }} />
+      </div>
     );
   }
-  return <Paywall auth={auth} status={status} refresh={refresh} />;
+  return (
+    <Paywall auth={auth} status={status} refresh={refresh}>
+      {about}
+    </Paywall>
+  );
 }

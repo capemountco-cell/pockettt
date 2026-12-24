@@ -9,6 +9,8 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // The public pages scroll inside their own box, not the window.
+    scrollToTopSelectors: ['[data-scroll-restoration-id="content-page"]'],
     defaultPreloadStaleTime: 0,
   });
 

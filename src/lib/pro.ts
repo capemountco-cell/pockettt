@@ -10,8 +10,7 @@ import type { AuthState } from "@/lib/auth";
 // account without current access (pocket.has_pro_access), so hiding the
 // paywall in the browser gets nobody a feed.
 
-export const TRIAL_DAYS = 3;
-export const WEEKLY_PRICE_LABEL = "$2.99";
+export { TRIAL_DAYS, WEEKLY_PRICE_LABEL } from "@/lib/pricing";
 
 export type ProStatus = "loading" | "signed_out" | "free" | "pro";
 
