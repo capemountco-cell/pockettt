@@ -105,7 +105,8 @@ export function ContentPage({
 
 function TryIt() {
   return (
-    <div style={{ maxWidth: 440, marginTop: 26 }}>
+    // Terms stay on the page but out of search snippets, which quote page text.
+    <div data-nosnippet="" style={{ maxWidth: 440, marginTop: 26 }}>
       <SheetButton home>Start free trial</SheetButton>
       <p style={{ margin: "10px 0 0", textAlign: "center", fontSize: 14, color: MUTED }}>
         {TERMS_LINE}

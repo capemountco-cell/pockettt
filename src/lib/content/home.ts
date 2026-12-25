@@ -2,13 +2,19 @@ import { APP_NAME } from "@/lib/brand";
 import { TRIAL_DAYS, WEEKLY_PRICE_LABEL } from "@/lib/pricing";
 import type { Faq } from "@/lib/seo";
 
-export const HOME_TITLE = `Discover Cool Random Websites in One Tap | ${APP_NAME}`;
-export const HOME_DESCRIPTION = `Tap once for one hand-picked website, full screen. Save it, send it on, tap again. ${TRIAL_DAYS} days free, then ${WEEKLY_PRICE_LABEL} a week.`;
+// The owner asked for this wording (2026-12-25), and for no price in the
+// search result. It is their exception to the brand-neutrality rule.
+export const HOME_TITLE = `${APP_NAME}: A StumbleUpon Alternative for Cool New Sites`;
+export const HOME_DESCRIPTION = `When you need to stumble upon a new cool site, tap once. ${APP_NAME} opens one hand-picked website, full screen. Save it, send it on, tap again.`;
 
 export const HOME_FAQS: Faq[] = [
   {
     q: `What is ${APP_NAME}?`,
     a: `${APP_NAME} is a web app that shows you one website at a time. You tap a button, a site opens full screen, and you decide whether to like it, save it, send it to someone or move on. There is no feed to scroll.`,
+  },
+  {
+    q: `Is ${APP_NAME} a StumbleUpon alternative?`,
+    a: `Yes. If you miss pressing a button and landing somewhere new, that is what ${APP_NAME} does. It is an independent app and is not affiliated with StumbleUpon, which closed in 2018.`,
   },
   {
     q: `How much does ${APP_NAME} cost?`,

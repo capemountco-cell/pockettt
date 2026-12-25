@@ -23,14 +23,16 @@ export function HomeAbout() {
           letterSpacing: "-0.02em",
         }}
       >
-        Discover cool random websites, one tap at a time
+        A StumbleUpon alternative for finding cool new sites
       </h1>
       <p style={{ ...BODY, marginTop: 14 }}>
-        Press the button and a website you didn't go looking for opens, full screen. Like it, save
-        it, send it to a friend, or tap again for another.
+        For when you need to stumble upon a new cool site. Press the button and one opens, full
+        screen. Like it, save it, send it to a friend, or tap again for another.
       </p>
       <Section title="Questions">
-        <FaqList faqs={HOME_FAQS} />
+        <div data-nosnippet="">
+          <FaqList faqs={HOME_FAQS} />
+        </div>
       </Section>
       <SiteFooter />
     </div>

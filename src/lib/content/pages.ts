@@ -70,7 +70,7 @@ export const WHY: Head & {
   faqs: Faq[];
 } = {
   title: `Why ${APP_NAME}? Browse the Web Without a Feed`,
-  description: `Why use ${APP_NAME} over a feed, a search box or a free random button: one website at a time, a simple price, and an honest list of trade-offs.`,
+  description: `Why use ${APP_NAME} over a feed, a search box or a free random button: one website at a time, and an honest list of trade-offs.`,
   h1: `Why ${APP_NAME}?`,
   intro: `Search is good when you know what you want. Feeds are good at keeping you scrolling. ${APP_NAME} is for the time in between, when you want the web to show you something and then let you look at it.`,
   reasons: [

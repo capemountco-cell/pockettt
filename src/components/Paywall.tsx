@@ -251,6 +251,8 @@ export function Paywall({
       }}
     >
       <div
+        // Search results describe the app, not the plan. See lib/content/home.ts.
+        data-nosnippet=""
         style={{
           width: "100%",
           maxWidth: 440,
