@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { faqSchema, pageHead } from "@/lib/seo";
-import { HOME_DESCRIPTION, HOME_FAQS, HOME_TITLE } from "@/lib/content/home";
+import { HOME_DESCRIPTION, HOME_TITLE, homeFaqs } from "@/lib/content/home";
 import { getDeviceId } from "@/lib/device-id";
 import { initTheme } from "@/lib/theme";
 import { initNavStyle, useNavStyle } from "@/lib/nav-style";
@@ -15,12 +15,12 @@ import { BottomNav } from "@/components/nav/BottomNav";
 import { SiteViewer } from "@/components/SiteViewer";
 
 export const Route = createFileRoute("/")({
-  head: () =>
+  head: ({ match }) =>
     pageHead({
       path: "/",
       title: HOME_TITLE,
       description: HOME_DESCRIPTION,
-      schema: [faqSchema(HOME_FAQS)],
+      schema: [faqSchema(homeFaqs(match.context.paywall))],
     }),
   component: DiscoveryScreen,
 });

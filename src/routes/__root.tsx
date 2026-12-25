@@ -20,8 +20,10 @@ import { Paywall } from "../components/Paywall";
 import { useAuth } from "../lib/auth";
 import { useProStatus } from "../lib/pro";
 import { initTheme } from "../lib/theme";
-import { SITE_SCHEMA, jsonLd } from "../lib/seo";
+import { fetchPaywallEnabled, rememberPaywall } from "../lib/paywall";
+import { jsonLd, siteSchema } from "../lib/seo";
 import { isPublicPath } from "../lib/content/links";
+import { AboutPanel } from "../components/content/AboutPanel";
 import { HomeAbout } from "../components/content/HomeAbout";
 
 function NotFoundComponent() {
@@ -85,7 +87,10 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  // Read before anything renders, so the first HTML out is already the right
+  // front door. Pages read it back through usePaywallEnabled.
+  beforeLoad: async () => ({ paywall: await fetchPaywallEnabled() }),
+  head: ({ match }) => ({
     meta: [
       { charSet: "utf-8" },
       {
@@ -121,7 +126,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: APP_DESCRIPTION },
       { name: "twitter:image", content: APP_SOCIAL_IMAGE },
       { name: "twitter:image:alt", content: `${APP_NAME} — ${APP_DESCRIPTION}` },
-      ...SITE_SCHEMA.map(jsonLd),
+      ...siteSchema(match.context.paywall).map(jsonLd),
     ],
     links: [
       {
@@ -183,17 +188,23 @@ function RootShell({ children }: { children: ReactNode }) {
 const UNGATED_PATHS = ["/aaravos"];
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, paywall } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const ungated =
     isPublicPath(pathname) ||
     UNGATED_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
+  // The server already asked; the browser starts from its answer.
+  useEffect(() => rememberPaywall(paywall), [paywall]);
+
   return (
     <QueryClientProvider client={queryClient}>
-      {ungated ? (
+      {ungated || !paywall ? (
         /* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */
-        <Outlet />
+        <>
+          <Outlet />
+          {!paywall && pathname === "/" ? <AboutPanel /> : null}
+        </>
       ) : (
         <ProGate about={pathname === "/" ? <HomeAbout /> : null}>
           <Outlet />
@@ -206,8 +217,8 @@ function RootComponent() {
 
 const CHROME_BG = "var(--app-chrome-bg, #000000)";
 
-// Hard paywall: nothing of the app renders until the account holds lifetime
-// Pro. The server enforces the same rule on the feed (pocket.has_pro_access),
+// Hard paywall, drawn only while the operator has it switched on: nothing of
+// the app renders until the account has a current subscription. The server enforces the same rule on the feed (pocket.has_pro_access),
 // so this is the presentation of the gate, not the gate itself.
 function ProGate({ children, about }: { children: ReactNode; about: ReactNode }) {
   const auth = useAuth();

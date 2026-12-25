@@ -6,4 +6,7 @@ export const WEEKLY_PRICE = "2.99";
 export const WEEKLY_PRICE_LABEL = `$${WEEKLY_PRICE}`;
 
 /** The terms, in one line, shown wherever a public page asks for a tap. */
-export const TERMS_LINE = `${TRIAL_DAYS} days free, then ${WEEKLY_PRICE_LABEL}/week. Cancel anytime.`;
+export const termsLine = (paywall: boolean) =>
+  paywall
+    ? `${TRIAL_DAYS} days free, then ${WEEKLY_PRICE_LABEL}/week. Cancel anytime.`
+    : "Free to use. No account needed.";

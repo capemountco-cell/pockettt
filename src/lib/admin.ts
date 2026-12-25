@@ -312,6 +312,11 @@ export const adminDeleteSite = (t: string, id: string) =>
 export const adminSetSubmissionMode = (t: string, mode: string) =>
   call<boolean>(supabase.rpc("admin_set_submission_mode", { p_token: t, p_mode: mode }));
 
+export const readPaywall = () => call<boolean>(supabase.rpc("paywall_enabled"));
+
+export const adminSetPaywall = (t: string, enabled: boolean) =>
+  call<boolean>(supabase.rpc("admin_set_paywall", { p_token: t, p_enabled: enabled }));
+
 // -- embeddings --------------------------------------------------------------
 
 export type EmbedBatch = {

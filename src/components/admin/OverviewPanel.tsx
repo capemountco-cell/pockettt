@@ -10,6 +10,7 @@ import {
   describeFailure,
 } from "@/lib/admin";
 import { EmbedPanel } from "@/components/admin/EmbedPanel";
+import { PaywallPanel } from "@/components/admin/PaywallPanel";
 import { Readout } from "@/components/admin/Readout";
 import { useAsync } from "@/components/admin/useAsync";
 import { Btn, Note, Panel } from "@/components/admin/ui";
@@ -99,6 +100,7 @@ export function OverviewPanel({ token }: { token: string }) {
 
   return (
     <div>
+      <PaywallPanel token={token} />
       <EmbedPanel token={token} />
 
       {SECTIONS.map(({ key, title }) => {

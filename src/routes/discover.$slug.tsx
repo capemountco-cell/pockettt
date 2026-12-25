@@ -5,11 +5,15 @@ import { ContentPage } from "@/components/content/ContentPage";
 import { BODY, BORDER, FG, FaqList, Section, StepList } from "@/components/content/parts";
 
 export const Route = createFileRoute("/discover/$slug")({
-  loader: async ({ params }) => {
+  loader: async ({ params, context }) => {
     const link = TOPICS.find((t) => t.slug === params.slug);
     if (!link) throw notFound();
-    const { TOPIC_PAGES } = await import("@/lib/content/pages");
-    return { ...TOPIC_PAGES[link.slug], label: link.label, path: `/discover/${link.slug}` };
+    const { topicPages } = await import("@/lib/content/pages");
+    return {
+      ...topicPages(context.paywall)[link.slug],
+      label: link.label,
+      path: `/discover/${link.slug}`,
+    };
   },
   head: ({ loaderData: page }) =>
     page

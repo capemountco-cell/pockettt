@@ -27,6 +27,30 @@ export async function getTrialEligible(): Promise<boolean> {
   return data !== false;
 }
 
+/**
+ * Whether this account has ever had a subscription, so there may be one to
+ * manage. Deliberately wider than "has access now": someone whose access has
+ * lapsed here may still be billed, and must be able to reach the cancel page.
+ */
+export function useHasSubscription(auth: AuthState): boolean {
+  const userId = auth.user?.id ?? null;
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    if (!userId) {
+      setHas(false);
+      return;
+    }
+    let live = true;
+    void getTrialEligible().then((eligible) => {
+      if (live) setHas(!eligible);
+    });
+    return () => {
+      live = false;
+    };
+  }, [userId]);
+  return has;
+}
+
 type FunctionResult = { ok: boolean; error?: string };
 
 // functions.invoke reports a non-2xx as an error whose context is the response;

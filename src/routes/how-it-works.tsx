@@ -7,7 +7,7 @@ const PATH = "/how-it-works";
 const LABEL = "How it works";
 
 export const Route = createFileRoute("/how-it-works")({
-  loader: async () => (await import("@/lib/content/pages")).HOW_IT_WORKS,
+  loader: async ({ context }) => (await import("@/lib/content/pages")).howItWorks(context.paywall),
   head: ({ loaderData: page }) =>
     page
       ? pageHead({

@@ -105,7 +105,7 @@ export function breadcrumbSchema(label: string, path: string): Record<string, un
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
 /** Declared once by the root route, so it is on every page. */
-export const SITE_SCHEMA: Array<Record<string, unknown>> = [
+export const siteSchema = (paywall: boolean): Array<Record<string, unknown>> => [
   {
     "@type": "Organization",
     "@id": ORGANIZATION_ID,
@@ -131,17 +131,19 @@ export const SITE_SCHEMA: Array<Record<string, unknown>> = [
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript",
     publisher: { "@id": ORGANIZATION_ID },
-    offers: {
-      "@type": "Offer",
-      price: WEEKLY_PRICE,
-      priceCurrency: "USD",
-      description: `${TRIAL_DAYS}-day free trial, then $${WEEKLY_PRICE} a week`,
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        price: WEEKLY_PRICE,
-        priceCurrency: "USD",
-        billingDuration: "P1W",
-      },
-    },
+    offers: !paywall
+      ? { "@type": "Offer", price: "0", priceCurrency: "USD" }
+      : {
+          "@type": "Offer",
+          price: WEEKLY_PRICE,
+          priceCurrency: "USD",
+          description: `${TRIAL_DAYS}-day free trial, then $${WEEKLY_PRICE} a week`,
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: WEEKLY_PRICE,
+            priceCurrency: "USD",
+            billingDuration: "P1W",
+          },
+        },
   },
 ];
