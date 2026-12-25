@@ -19,6 +19,12 @@ const SIMPLE_ANALYTICS_SRC = "https://scripts.simpleanalyticscdn.com/latest.js";
 const KLOUT_ANALYTICS_SRC =
   "https://qxicmbqqyedtggaowvrr.supabase.co/functions/v1/klout-collect/rv.js";
 const KLOUT_ANALYTICS_KEY = "rv_6b76b834929b757cb6baf7ab09dd74ef";
+// Google Tag Manager. Its container carries the Google Analytics tag, so there
+// is no separate G- id here; the snippet is the owner's, unchanged.
+const GTM_SRC = "https://www.googletagmanager.com/gtm.js?id=GTM-57GJV9RT";
+const GTM_INLINE = `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`;
 const SIMPLE_ANALYTICS_NOSCRIPT = "https://queue.simpleanalyticscdn.com/noscript.gif";
 
 /**
@@ -66,6 +72,8 @@ export function analyticsHeadScripts(): Array<Record<string, unknown>> {
   return [
     { src: SIMPLE_ANALYTICS_SRC, async: true },
     { src: KLOUT_ANALYTICS_SRC, defer: true, "data-key": KLOUT_ANALYTICS_KEY },
+    { src: GTM_SRC, async: true },
+    { children: GTM_INLINE },
   ];
 }
 
