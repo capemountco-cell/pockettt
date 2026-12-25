@@ -140,6 +140,7 @@ export type Database = {
           foryou_weight_visit: number | null
           gemini_keys: Json
           give_interstitial_enabled: boolean
+          hard_paywall_enabled: boolean
           id: number
           like_coachmark_enabled: boolean
           moderation_api_health: Json
@@ -199,6 +200,7 @@ export type Database = {
           foryou_weight_visit?: number | null
           gemini_keys?: Json
           give_interstitial_enabled?: boolean
+          hard_paywall_enabled?: boolean
           id?: number
           like_coachmark_enabled?: boolean
           moderation_api_health?: Json
@@ -258,6 +260,7 @@ export type Database = {
           foryou_weight_visit?: number | null
           gemini_keys?: Json
           give_interstitial_enabled?: boolean
+          hard_paywall_enabled?: boolean
           id?: number
           like_coachmark_enabled?: boolean
           moderation_api_health?: Json
@@ -1927,6 +1930,10 @@ export type Database = {
         Args: { p_id: string; p_status: string; p_token: string }
         Returns: undefined
       }
+      admin_set_paywall: {
+        Args: { p_enabled: boolean; p_token: string }
+        Returns: boolean
+      }
       admin_set_submission_mode: {
         Args: { p_mode: string; p_token: string }
         Returns: boolean
@@ -2467,6 +2474,7 @@ export type Database = {
       get_whats_new: { Args: { p_device_id: string }; Returns: Json }
       get_my_trial_eligible: { Args: never; Returns: boolean }
       has_pro_access: { Args: never; Returns: boolean }
+      paywall_enabled: { Args: never; Returns: boolean }
       is_admin_token_valid: { Args: { p_token: string }; Returns: boolean }
       is_chrnic_token_valid: { Args: { p_token: string }; Returns: boolean }
       is_reserved_slug: { Args: { p_slug: string }; Returns: boolean }

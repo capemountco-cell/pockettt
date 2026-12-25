@@ -8,7 +8,7 @@ const PATH = "/why";
 const LABEL = `Why ${APP_NAME}`;
 
 export const Route = createFileRoute("/why")({
-  loader: async () => (await import("@/lib/content/pages")).WHY,
+  loader: async ({ context }) => (await import("@/lib/content/pages")).why(context.paywall),
   head: ({ loaderData: page }) =>
     page
       ? pageHead({

@@ -82,9 +82,12 @@ a `pocket` prefix.
   `pocket-` prefix (`pocket-instant-auth`, `pocket-checkout`,
   `pocket-verify-purchase`, `pocket-billing-portal`). Their secrets are shared project-wide, so ours
   carry the prefix too: `POCKET_STRIPE_SECRET_KEY`.
-- **The app is behind a hard paywall**: a $2.99/week subscription with a
-  3-day free trial (one trial per account). The server is the gate —
-  `get_discovery_queue` returns nothing unless `has_pro_access()`, which also
+- **The hard paywall is a switch**, `app_settings.hard_paywall_enabled`, turned
+  on and off in the admin console (off since 2026-12-25). Public copy, prices
+  and structured data follow it, so write both versions when touching them.
+  When on, it is a $2.99/week subscription with a 3-day free trial (one trial
+  per account). The server is the gate — `get_discovery_queue` returns nothing
+  while `paywall_enabled()` unless `has_pro_access()`, which also
   requires `profiles.current_period_end` to be in the future — and the UI gate
   in `src/routes/__root.tsx` only presents it. There is no webhook:
   `pocket-verify-purchase` reads the subscription from Stripe and moves the

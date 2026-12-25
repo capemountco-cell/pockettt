@@ -14,16 +14,21 @@ type Head = { title: string; description: string; h1: string; intro: string };
 
 /* ---------------------------------------------------------- how it works */
 
-export const HOW_IT_WORKS: Head & { steps: Step[]; faqs: Faq[] } = {
+export const howItWorks = (paywall: boolean): Head & { steps: Step[]; faqs: Faq[] } => ({
   title: `How ${APP_NAME} Works: One Website per Tap`,
   description: `How ${APP_NAME} finds you websites: tap for a site, react, save it or send it on. Five steps, plus answers on accounts, cost and repeats.`,
   h1: `How ${APP_NAME} works`,
   intro: `${APP_NAME} replaces the feed with a button. Each tap opens one website, full screen, and nothing else happens until you tap again.`,
   steps: [
-    {
-      title: "Start your trial",
-      body: `Create an account with an email address and password, then start the ${TRIAL_DAYS}-day free trial. A card is required, and it is ${WEEKLY_PRICE_LABEL} a week after the trial unless you cancel.`,
-    },
+    !paywall
+      ? {
+          title: "Open the app",
+          body: "It runs in your browser, on a phone or a computer. There is nothing to install and you don't need an account to start.",
+        }
+      : {
+          title: "Start your trial",
+          body: `Create an account with an email address and password, then start the ${TRIAL_DAYS}-day free trial. A card is required, and it is ${WEEKLY_PRICE_LABEL} a week after the trial unless you cancel.`,
+        },
     {
       title: "Tap the center button",
       body: "The round button in the middle of the bottom bar brings up a website. If the site allows it, you use the real page right there. If it doesn't, you get a preview card with an Open site button.",
@@ -59,16 +64,18 @@ export const HOW_IT_WORKS: Head & { steps: Step[]; faqs: Faq[] } = {
       a: "They are kept behind a content warning, so nothing opens until you say so. You can turn the warning off in Settings.",
     },
   ],
-};
+});
 
 /* ------------------------------------------------------------------- why */
 
-export const WHY: Head & {
+type WhyPage = Head & {
   reasons: Step[];
   columns: string[];
   rows: Array<{ label: string; cells: string[] }>;
   faqs: Faq[];
-} = {
+};
+
+export const why = (paywall: boolean): WhyPage => ({
   title: `Why ${APP_NAME}? Browse the Web Without a Feed`,
   description: `Why use ${APP_NAME} over a feed, a search box or a free random button: one website at a time, and an honest list of trade-offs.`,
   h1: `Why ${APP_NAME}?`,
@@ -86,10 +93,15 @@ export const WHY: Head & {
       title: "It learns from what you tell it",
       body: "Likes and passes shape what comes next. A share of every batch stays random, so there is still room for a surprise.",
     },
-    {
-      title: "The price is on the front page",
-      body: `${TRIAL_DAYS} days free, then ${WEEKLY_PRICE_LABEL} a week. You can cancel from the menu without writing to anyone.`,
-    },
+    !paywall
+      ? {
+          title: "You can just start",
+          body: "Open the app and tap. There is no sign-up form in front of the first website.",
+        }
+      : {
+          title: "The price is on the front page",
+          body: `${TRIAL_DAYS} days free, then ${WEEKLY_PRICE_LABEL} a week. You can cancel from the menu without writing to anyone.`,
+        },
   ],
   columns: [APP_NAME, "Social feeds", "Search engines", "Free random buttons"],
   rows: [
@@ -111,11 +123,21 @@ export const WHY: Head & {
     },
     {
       label: "Account",
-      cells: ["Required", "Usually required", "Not required", "Usually not required"],
+      cells: [
+        paywall ? "Required" : "Optional",
+        "Usually required",
+        "Not required",
+        "Usually not required",
+      ],
     },
     {
       label: "Cost",
-      cells: [`${WEEKLY_PRICE_LABEL}/week after trial`, "Usually free", "Free", "Free"],
+      cells: [
+        paywall ? `${WEEKLY_PRICE_LABEL}/week after trial` : "Free",
+        "Usually free",
+        "Free",
+        "Free",
+      ],
     },
   ],
   faqs: [
@@ -123,16 +145,21 @@ export const WHY: Head & {
       q: `Who is ${APP_NAME} not for?`,
       a: "Anyone who already knows what they are looking for, since a search engine will be faster, and anyone who only wants a random site now and then, since a free button will do.",
     },
-    {
-      q: "Why does it cost money?",
-      a: `${APP_NAME} is paid for by a subscription: ${WEEKLY_PRICE_LABEL} a week after a ${TRIAL_DAYS}-day free trial. Site owners can also buy a position on the Explore board, and each bought position shows the amount paid.`,
-    },
+    !paywall
+      ? {
+          q: `How does ${APP_NAME} make money?`,
+          a: "Site owners can buy a position on the Explore board, and each bought position shows the amount paid.",
+        }
+      : {
+          q: "Why does it cost money?",
+          a: `${APP_NAME} is paid for by a subscription: ${WEEKLY_PRICE_LABEL} a week after a ${TRIAL_DAYS}-day free trial. Site owners can also buy a position on the Explore board, and each bought position shows the amount paid.`,
+        },
     {
       q: "Does it work on a phone?",
       a: "Yes. It was designed for a phone screen first and runs in the browser, so there is nothing to install. It works on a computer too.",
     },
   ],
-};
+});
 
 /* --------------------------------------------------------------- answers */
 
@@ -143,47 +170,80 @@ export type AnswerPage = Head & {
   notice?: string;
 };
 
-export const ANSWER_PAGES: Record<AnswerSlug, AnswerPage> = {
-  "is-it-free": {
-    title: `Is ${APP_NAME} Free? Price and Trial Explained`,
-    description: `${APP_NAME} is free for ${TRIAL_DAYS} days, then ${WEEKLY_PRICE_LABEL} a week. What the trial needs, when you are charged and how to cancel.`,
-    h1: `Is ${APP_NAME} free?`,
-    intro: `No, not after the trial. ${APP_NAME} is free for the first ${TRIAL_DAYS} days, then costs ${WEEKLY_PRICE_LABEL} a week until you cancel.`,
-    sections: [
-      {
-        title: "What happens when you start",
-        body: [
-          "You create an account and enter a card at checkout. Nothing is charged that day.",
-          `When the ${TRIAL_DAYS} days are up, the first ${WEEKLY_PRICE_LABEL} is taken and the subscription renews weekly.`,
+const FREE_PAGE: AnswerPage = {
+  title: `Is ${APP_NAME} Free? What It Costs to Use`,
+  description: `Yes, ${APP_NAME} is free to use. What you can do without an account, what an account adds and what site owners can pay for.`,
+  h1: `Is ${APP_NAME} free?`,
+  intro: `Yes. You can open ${APP_NAME} and start tapping without paying, adding a card or making an account.`,
+  sections: [
+    {
+      title: "What an account adds",
+      body: [
+        "An account gives you an inbox, so a friend can send you a site inside the app. You can open, like and save sites without one.",
+      ],
+    },
+    {
+      title: "What people can pay for",
+      body: [
+        "Site owners can buy a position on the Explore board. Each bought position shows the amount paid.",
+      ],
+    },
+  ],
+  faqs: [
+    {
+      q: "Do I need a payment card?",
+      a: "No. Using the app does not ask for one.",
+    },
+    {
+      q: "I subscribed earlier. Am I still being charged?",
+      a: "Yes, until you cancel. Sign in, open the menu and tap Manage subscription to cancel it on the billing page.",
+    },
+  ],
+};
+
+export const answerPages = (paywall: boolean): Record<AnswerSlug, AnswerPage> => ({
+  "is-it-free": !paywall
+    ? FREE_PAGE
+    : {
+        title: `Is ${APP_NAME} Free? Price and Trial Explained`,
+        description: `${APP_NAME} is free for ${TRIAL_DAYS} days, then ${WEEKLY_PRICE_LABEL} a week. What the trial needs, when you are charged and how to cancel.`,
+        h1: `Is ${APP_NAME} free?`,
+        intro: `No, not after the trial. ${APP_NAME} is free for the first ${TRIAL_DAYS} days, then costs ${WEEKLY_PRICE_LABEL} a week until you cancel.`,
+        sections: [
+          {
+            title: "What happens when you start",
+            body: [
+              "You create an account and enter a card at checkout. Nothing is charged that day.",
+              `When the ${TRIAL_DAYS} days are up, the first ${WEEKLY_PRICE_LABEL} is taken and the subscription renews weekly.`,
+            ],
+          },
+          {
+            title: "How to avoid being charged",
+            body: [
+              "Open the menu, tap Manage subscription and cancel before the trial ends. You do it yourself on the billing page.",
+            ],
+          },
+        ],
+        faqs: [
+          {
+            q: "Do I need a card for the free trial?",
+            a: "Yes. The card is collected when the trial starts and is charged only if you are still subscribed when it ends.",
+          },
+          {
+            q: "Can I have a second free trial?",
+            a: "No. Each account gets one trial. After that, subscribing again starts at the weekly price.",
+          },
+          {
+            q: "Is there a free version?",
+            a: `No. The app needs an active trial or subscription. The pages that explain ${APP_NAME}, like this one, are open to everyone.`,
+          },
         ],
       },
-      {
-        title: "How to avoid being charged",
-        body: [
-          "Open the menu, tap Manage subscription and cancel before the trial ends. You do it yourself on the billing page.",
-        ],
-      },
-    ],
-    faqs: [
-      {
-        q: "Do I need a card for the free trial?",
-        a: "Yes. The card is collected when the trial starts and is charged only if you are still subscribed when it ends.",
-      },
-      {
-        q: "Can I have a second free trial?",
-        a: "No. Each account gets one trial. After that, subscribing again starts at the weekly price.",
-      },
-      {
-        q: "Is there a free version?",
-        a: `No. The app needs an active trial or subscription. The pages that explain ${APP_NAME}, like this one, are open to everyone.`,
-      },
-    ],
-  },
   "does-it-still-exist": {
     title: `Does ${APP_NAME} Still Exist? Which App This Is`,
     description: `Yes, this ${APP_NAME} is online. It is a website discovery app and is not connected to any other app that has used the name.`,
     h1: `Does ${APP_NAME} still exist?`,
-    intro: `Yes, this ${APP_NAME} is online and open to new accounts. It is a website discovery app, and it is not connected to any other app or company that has used the same name.`,
+    intro: `Yes, this ${APP_NAME} is online and open to new people. It is a website discovery app, and it is not connected to any other app or company that has used the same name.`,
     sections: [
       {
         title: "If you came looking for a different app",
@@ -202,7 +262,7 @@ export const ANSWER_PAGES: Record<AnswerSlug, AnswerPage> = {
     faqs: [
       {
         q: "Can I still log in?",
-        a: "Yes, if you made your account here. Tap Sign in on the home page and use the same email address. An account from any other app will not work.",
+        a: "Yes, if you made your account here. Choose to sign in from the app and use the same email address. An account from any other app will not work.",
       },
       {
         q: "Can I import my old saves?",
@@ -242,7 +302,7 @@ export const ANSWER_PAGES: Record<AnswerSlug, AnswerPage> = {
       {
         title: "If what you miss is the button",
         body: [
-          `The habit is simple: press something, land somewhere new. ${APP_NAME} is a separate, independent app built around the same kind of moment. One tap opens one website, full screen. It needs an account and costs ${WEEKLY_PRICE_LABEL} a week after a ${TRIAL_DAYS}-day free trial.`,
+          `The habit is simple: press something, land somewhere new. ${APP_NAME} is a separate, independent app built around the same kind of moment. One tap opens one website, full screen.${paywall ? ` It needs an account and costs ${WEEKLY_PRICE_LABEL} a week after a ${TRIAL_DAYS}-day free trial.` : ""}`,
         ],
       },
     ],
@@ -273,7 +333,7 @@ export const ANSWER_PAGES: Record<AnswerSlug, AnswerPage> = {
     ],
     notice: `StumbleUpon and Mix are trademarks of their respective owners. ${APP_NAME} is not affiliated with, sponsored by or endorsed by them.`,
   },
-};
+});
 
 /* ---------------------------------------------------------------- topics */
 
@@ -285,7 +345,7 @@ export type TopicPage = Head & {
   faqs: Faq[];
 };
 
-export const TOPIC_PAGES: Record<TopicSlug, TopicPage> = {
+export const topicPages = (paywall: boolean): Record<TopicSlug, TopicPage> => ({
   "random-website-button": {
     title: `Random Website Button: One Tap, One Site | ${APP_NAME}`,
     description:
@@ -309,7 +369,12 @@ export const TOPIC_PAGES: Record<TopicSlug, TopicPage> = {
     settings:
       "Choose the Modern bottom bar in Settings. It floats and gets out of the way, which leaves more room for the site.",
     steps: [
-      { title: "Open the app", body: "Sign in on the home page, or start the free trial." },
+      {
+        title: "Open the app",
+        body: paywall
+          ? "Sign in on the home page, or start the free trial."
+          : "It opens in your browser, with nothing to install.",
+      },
       { title: "Tap the round button", body: "One website opens, full screen." },
       { title: "React, then tap again", body: "The next site takes its place." },
     ],
@@ -595,4 +660,4 @@ export const TOPIC_PAGES: Record<TopicSlug, TopicPage> = {
       },
     ],
   },
-};
+});

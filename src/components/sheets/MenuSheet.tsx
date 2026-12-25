@@ -5,6 +5,7 @@ import {
   CreditCard,
   ExternalLink,
   Inbox,
+  Info,
   Settings,
 } from "lucide-react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
@@ -21,7 +22,9 @@ import { getDeviceId } from "@/lib/device-id";
 import { APP_NAME } from "@/lib/brand";
 import type { DiscoverySite } from "@/lib/discovery";
 import type { AuthState } from "@/lib/auth";
-import { openBillingPortal } from "@/lib/pro";
+import { openBillingPortal, useHasSubscription } from "@/lib/pro";
+import { usePaywallEnabled } from "@/lib/paywall";
+import { ABOUT_HASH } from "@/components/content/AboutPanel";
 
 const ICON = 21;
 
@@ -51,6 +54,8 @@ export function MenuSheet({
   auth: AuthState;
 }) {
   const signedIn = Boolean(auth.session);
+  const paywall = usePaywallEnabled();
+  const hasSubscription = useHasSubscription(auth);
   const navigate = useNavigate();
   // Which page the sheet is sitting over, so it can stop offering it.
   const here = useRouterState({ select: (state) => state.location.pathname });
@@ -135,7 +140,8 @@ export function MenuSheet({
           );
         }}
       />
-      {signedIn ? (
+      {/* With the paywall off, only someone with a subscription has one to manage. */}
+      {signedIn && (paywall || hasSubscription) ? (
         <SheetRow
           icon={<CreditCard size={ICON} />}
           label="Manage subscription"
@@ -149,6 +155,16 @@ export function MenuSheet({
         />
       ) : null}
       <SheetRow icon={<Settings size={ICON} />} label="Settings" onClick={onOpenSettings} />
+      {paywall ? null : (
+        <SheetRow
+          icon={<Info size={ICON} />}
+          label={`About ${APP_NAME}`}
+          onClick={() => {
+            onOpenChange(false);
+            void navigate({ to: "/", hash: ABOUT_HASH });
+          }}
+        />
+      )}
     </BaseSheet>
   );
 }

@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { APP_NAME } from "@/lib/brand";
-import { TERMS_LINE } from "@/lib/pricing";
+import { usePaywallEnabled } from "@/lib/paywall";
+import { termsLine } from "@/lib/pricing";
 import { initTheme } from "@/lib/theme";
 import { BrandMark } from "@/components/nav/BrandMark";
 import { SheetButton } from "@/components/ui/sheet-button";
@@ -104,12 +105,13 @@ export function ContentPage({
 }
 
 function TryIt() {
+  const paywall = usePaywallEnabled();
   return (
     // Terms stay on the page but out of search snippets, which quote page text.
     <div data-nosnippet="" style={{ maxWidth: 440, marginTop: 26 }}>
-      <SheetButton home>Start free trial</SheetButton>
+      <SheetButton home>{paywall ? "Start free trial" : `Open ${APP_NAME}`}</SheetButton>
       <p style={{ margin: "10px 0 0", textAlign: "center", fontSize: 14, color: MUTED }}>
-        {TERMS_LINE}
+        {termsLine(paywall)}
       </p>
     </div>
   );

@@ -1,8 +1,11 @@
-import { HOME_FAQS } from "@/lib/content/home";
+import { homeFaqs } from "@/lib/content/home";
+import { usePaywallEnabled } from "@/lib/paywall";
 import { BODY, FG, FaqList, Section, SiteFooter } from "@/components/content/parts";
 
-/** The home page's text: below the plan, out of the way until scrolled to. */
+/** The home page's text: below the plan, or in the About panel when
+ * there is no plan (AboutPanel.tsx). */
 export function HomeAbout() {
+  const paywall = usePaywallEnabled();
   return (
     <div
       style={{
@@ -31,7 +34,7 @@ export function HomeAbout() {
       </p>
       <Section title="Questions">
         <div data-nosnippet="">
-          <FaqList faqs={HOME_FAQS} />
+          <FaqList faqs={homeFaqs(paywall)} />
         </div>
       </Section>
       <SiteFooter />

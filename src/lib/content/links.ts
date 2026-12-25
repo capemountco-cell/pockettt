@@ -35,7 +35,7 @@ export type AnswerSlug = (typeof ANSWERS)[number]["slug"];
 export type TopicSlug = (typeof TOPICS)[number]["slug"];
 
 /** When the public copy last changed. Move it when the copy moves. */
-export const CONTENT_UPDATED = "2026-12-24";
+export const CONTENT_UPDATED = "2026-12-25";
 
 export const PUBLIC_PAGES: Array<{ path: string; label: string }> = [
   ...GUIDES,
