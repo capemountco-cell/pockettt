@@ -82,6 +82,9 @@ a `pocket` prefix.
   `pocket-` prefix (`pocket-instant-auth`, `pocket-checkout`,
   `pocket-verify-purchase`, `pocket-billing-portal`). Their secrets are shared project-wide, so ours
   carry the prefix too: `POCKET_STRIPE_SECRET_KEY`.
+- **Saves belong to the account when signed in**, to the device when not.
+  `save_owner()` decides, and signing in moves the device's saves across. Rows
+  in `saved_sites`, `interactions` and `seen_sites` are not readable directly.
 - **The hard paywall is a switch**, `app_settings.hard_paywall_enabled`, turned
   on and off in the admin console (off since 2026-12-25). Public copy, prices
   and structured data follow it, so write both versions when touching them.
