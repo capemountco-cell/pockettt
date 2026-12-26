@@ -102,7 +102,7 @@ Two older databases should not be used for anything new:
 
 | Ref | What it was |
 |---|---|
-| `boembmgwjjdqgkcokapx` | The original catalogue (2,071 sites, users, events), a Lovable Cloud database owned by a different Lovable project. It is **paused**, which is why the site went down. Its data is to be dumped and restored **data-only** into `pocket`. Truncate the seed rows first. |
+| `boembmgwjjdqgkcokapx` | The original catalogue, a Lovable Cloud database owned by a different Lovable project. **Already moved into `pocket` on 2026-12-26**: 2,127 live sites, 2,767 saves and every confirmed account (tagged `imported_from: pocket_v1` in `auth.users`). Do not restore it again and never truncate `pocket` for it. Likes, events and submissions were not moved. |
 | `kmxpyemqddvfchkeureq` | A schema-only copy that never held a site row. |
 
 ## 3. Deploying is a separate step — and it is yours to take
